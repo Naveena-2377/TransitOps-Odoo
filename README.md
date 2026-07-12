@@ -27,7 +27,15 @@ TransitOps helps logistics companies efficiently manage **vehicles, drivers, tri
 | **Person 3 MAGESH ANAND U ** | Trip Management & Maintenance |
 | **Person 4 PAVITHRA M ** | Dashboard, Analytics & Reports |
 ---
+## 🔑 Demo Access
 
+Demo credentials for evaluation are available in:
+
+```
+docs/demo-credentials.md
+```
+
+These accounts are intended for hackathon judges to explore the application with different user roles.
 # ⚙️ Getting Started
 
 ## 1. Clone Repository
