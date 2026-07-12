@@ -1,29 +1,28 @@
-import { useDashboard } from '../../hooks/useDashboard';
-import StatsCard from '../../components/dashboard/StatsCard';
-import Loader from '../../components/common/Loader';
+import TopNavbar from "../../components/dashboard/TopNavbar";
+import Sidebar from "../../components/dashboard/Sidebar";
+import DashboardChart from "../../components/DashboardChart";
+import Reports from "../../components/Reports";
 
 export default function Dashboard() {
-  const { stats, loading } = useDashboard();
-
-  if (loading) return <Loader text="Loading dashboard..." />;
-
-  const cards = [
-    { label: 'Active Vehicles', value: stats.activeVehicles },
-    { label: 'Available Vehicles', value: stats.availableVehicles },
-    { label: 'Vehicles in Maintenance', value: stats.vehiclesInMaintenance },
-    { label: 'Active Trips', value: stats.activeTrips },
-    { label: 'Pending Trips', value: stats.pendingTrips },
-    { label: 'Drivers On Duty', value: stats.driversOnDuty },
-    { label: 'Fleet Utilization', value: `${stats.fleetUtilization}%` },
-  ];
-
   return (
-    <div>
-      <h1 className="text-2xl font-bold mb-6">Dashboard</h1>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {cards.map((c) => (
-          <StatsCard key={c.label} label={c.label} value={c.value} />
-        ))}
+    <div className="flex">
+      <Sidebar />
+
+      <div className="flex-1 min-h-screen bg-gray-100">
+        <TopNavbar />
+
+        <div className="p-6">
+          <h2 className="text-3xl font-bold">Dashboard</h2>
+
+          <p className="mt-2 text-gray-500">
+            Welcome to TransitOps Fleet Management System
+          </p>
+
+          <div className="p-6 mt-8 bg-white rounded-lg shadow">
+            <DashboardChart />
+          </div>
+          <Reports />
+        </div>
       </div>
     </div>
   );

@@ -1,34 +1,53 @@
-import { NavLink } from 'react-router-dom';
-
-const NAV_ITEMS = [
-  { label: 'Dashboard', path: '/dashboard' },
-  { label: 'Vehicles', path: '/vehicles' },
-  { label: 'Drivers', path: '/drivers' },
-  { label: 'Trips', path: '/trips' },
-  { label: 'Maintenance', path: '/maintenance' },
-  { label: 'Fuel & Expenses', path: '/fuel-expenses' },
-  { label: 'Reports', path: '/reports' },
-];
+import {
+  LayoutDashboard,
+  Truck,
+  Users,
+  Route,
+  Wrench,
+  FileText,
+  LogOut,
+} from "lucide-react";
 
 export default function Sidebar() {
+  const menuItems = [
+    { name: "Dashboard", icon: <LayoutDashboard size={20} /> },
+    { name: "Vehicles", icon: <Truck size={20} /> },
+    { name: "Drivers", icon: <Users size={20} /> },
+    { name: "Trips", icon: <Route size={20} /> },
+    { name: "Maintenance", icon: <Wrench size={20} /> },
+    { name: "Reports", icon: <FileText size={20} /> },
+  ];
+
   return (
-    <aside className="w-64 bg-blue-900 text-white flex flex-col">
-      <div className="p-6 text-xl font-bold border-b border-blue-800">TransitOps</div>
-      <nav className="flex-1 p-4 space-y-1">
-        {NAV_ITEMS.map((item) => (
-          <NavLink
-            key={item.path}
-            to={item.path}
-            className={({ isActive }) =>
-              `block px-4 py-2 rounded-lg text-sm font-medium ${
-                isActive ? 'bg-blue-700' : 'hover:bg-blue-800'
-              }`
-            }
+    <div className="flex flex-col w-64 h-screen text-white bg-blue-900">
+      {/* Logo */}
+      <div className="p-6 border-b border-blue-700">
+        <h1 className="text-2xl font-bold">🚚 TransitOps</h1>
+        <p className="text-sm text-blue-200">
+          Fleet Management
+        </p>
+      </div>
+
+      {/* Menu */}
+      <nav className="flex-1 mt-4">
+        {menuItems.map((item) => (
+          <button
+            key={item.name}
+            className="flex items-center w-full gap-3 px-6 py-3 text-left transition hover:bg-blue-800"
           >
-            {item.label}
-          </NavLink>
+            {item.icon}
+            <span>{item.name}</span>
+          </button>
         ))}
       </nav>
-    </aside>
+
+      {/* Logout */}
+      <div className="p-4 border-t border-blue-700">
+        <button className="flex items-center gap-3 hover:text-red-300">
+          <LogOut size={20} />
+          Logout
+        </button>
+      </div>
+    </div>
   );
 }
