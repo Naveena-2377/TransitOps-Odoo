@@ -26,3 +26,17 @@ export async function getCurrentUser() {
   if (error) throw error;
   return data.user;
 }
+
+export async function getProfile(userId) {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id, name, role')
+    .eq('id', userId)
+    .single();
+    
+  if (error) {
+    console.error("Error fetching profile:", error);
+    return null;
+  }
+  return data;
+}
