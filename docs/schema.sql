@@ -1,98 +1,179 @@
--- TransitOps Database Schema
--- Run this in Supabase SQL Editor (Project > SQL Editor > New Query)
+-- ============================
+-- TransitOps Official Database Schema
+-- Source of Truth
+-- DO NOT MODIFY WITHOUT TEAM APPROVAL
+-- ============================
 
--- VEHICLES
+create table profiles (
+
+    id uuid primary key
+        references auth.users(id)
+        on delete cascade,
+
+    name text not null,
+
+    role text not null
+        check (
+            role in (
+                'Fleet Manager',
+                'Dispatcher',
+                'Safety Officer',
+                'Financial Analyst'
+            )
+        ),
+
+    created_at timestamp default now()
+);
+
 create table vehicles (
-  id uuid primary key default gen_random_uuid(),
-  registration_number text unique not null,
-  name text not null,
-  type text not null,
-  max_load_capacity numeric not null,
-  odometer numeric default 0,
-  acquisition_cost numeric default 0,
-  status text not null default 'Available'
-    check (status in ('Available', 'On Trip', 'In Shop', 'Retired')),
-  region text,
-  created_at timestamptz default now()
+
+    id uuid primary key default gen_random_uuid(),
+
+    registration_number text unique not null,
+
+    model text not null,
+
+    vehicle_type text not null,
+
+    max_capacity numeric not null,
+
+    odometer numeric default 0,
+
+    acquisition_cost numeric default 0,
+
+    current_status text default 'Available'
+        check (
+            current_status in (
+                'Available',
+                'On Trip',
+                'In Shop',
+                'Retired'
+            )
+        ),
+
+    created_by uuid
+        references profiles(id),
+
+    created_at timestamp default now()
 );
 
--- DRIVERS
 create table drivers (
-  id uuid primary key default gen_random_uuid(),
-  name text not null,
-  license_number text unique not null,
-  license_category text,
-  license_expiry_date date not null,
-  contact_number text,
-  safety_score numeric default 100,
-  status text not null default 'Available'
-    check (status in ('Available', 'On Trip', 'Off Duty', 'Suspended')),
-  created_at timestamptz default now()
+
+    id uuid primary key default gen_random_uuid(),
+
+    name text not null,
+
+    license_number text unique not null,
+
+    license_category text,
+
+    expiry_date date,
+
+    contact_number text,
+
+    safety_score integer default 100,
+
+    current_status text default 'Available'
+        check (
+            current_status in (
+                'Available',
+                'On Trip',
+                'Off Duty',
+                'Suspended'
+            )
+        ),
+
+    created_at timestamp default now()
 );
 
--- TRIPS
 create table trips (
-  id uuid primary key default gen_random_uuid(),
-  source text not null,
-  destination text not null,
-  vehicle_id uuid references vehicles(id) not null,
-  driver_id uuid references drivers(id) not null,
-  cargo_weight numeric not null,
-  planned_distance numeric not null,
-  final_odometer numeric,
-  fuel_consumed numeric,
-  revenue numeric default 0,
-  status text not null default 'Draft'
-    check (status in ('Draft', 'Dispatched', 'Completed', 'Cancelled')),
-  created_at timestamptz default now()
+
+    id uuid primary key default gen_random_uuid(),
+
+    vehicle_id uuid references vehicles(id),
+
+    driver_id uuid references drivers(id),
+
+    source text,
+
+    destination text,
+
+    cargo_weight numeric,
+
+    planned_distance numeric,
+
+    actual_distance numeric,
+
+    fuel_used numeric,
+
+    revenue numeric default 0,
+
+    status text default 'Draft'
+        check (
+            status in (
+                'Draft',
+                'Dispatched',
+                'Completed',
+                'Cancelled'
+            )
+        ),
+
+    dispatched_at timestamp,
+
+    completed_at timestamp,
+
+    created_by uuid references profiles(id),
+
+    created_at timestamp default now()
 );
 
--- MAINTENANCE LOGS
-create table maintenance_logs (
-  id uuid primary key default gen_random_uuid(),
-  vehicle_id uuid references vehicles(id) not null,
-  issue_type text not null,
-  description text,
-  priority text default 'Medium',
-  date date not null,
-  cost numeric default 0,
-  status text not null default 'Open'
-    check (status in ('Open', 'Closed')),
-  created_at timestamptz default now()
+create table maintenance (
+
+    id uuid primary key default gen_random_uuid(),
+
+    vehicle_id uuid references vehicles(id),
+
+    title text,
+
+    description text,
+
+    cost numeric,
+
+    status text default 'Active'
+        check (
+            status in (
+                'Active',
+                'Closed'
+            )
+        ),
+
+    started_at timestamp default now(),
+
+    closed_at timestamp
 );
 
--- FUEL LOGS
 create table fuel_logs (
-  id uuid primary key default gen_random_uuid(),
-  vehicle_id uuid references vehicles(id) not null,
-  liters numeric not null,
-  cost numeric not null,
-  date date not null,
-  created_at timestamptz default now()
+
+    id uuid primary key default gen_random_uuid(),
+
+    vehicle_id uuid references vehicles(id),
+
+    liters numeric,
+
+    cost numeric,
+
+    log_date date default current_date
 );
 
--- EXPENSES
 create table expenses (
-  id uuid primary key default gen_random_uuid(),
-  vehicle_id uuid references vehicles(id) not null,
-  type text not null,
-  cost numeric not null,
-  date date not null,
-  created_at timestamptz default now()
+
+    id uuid primary key default gen_random_uuid(),
+
+    vehicle_id uuid references vehicles(id),
+
+    expense_type text,
+
+    amount numeric,
+
+    expense_date date default current_date
 );
-
--- Enable Row Level Security (recommended even for hackathon demos)
-alter table vehicles enable row level security;
-alter table drivers enable row level security;
-alter table trips enable row level security;
-alter table maintenance_logs enable row level security;
-alter table fuel_logs enable row level security;
-alter table expenses enable row level security;
-
--- Simple policy: any authenticated user can read/write (fine for hackathon scope)
-create policy "Allow all for authenticated users" on vehicles for all using (auth.role() = 'authenticated');
-create policy "Allow all for authenticated users" on drivers for all using (auth.role() = 'authenticated');
-create policy "Allow all for authenticated users" on trips for all using (auth.role() = 'authenticated');
-create policy "Allow all for authenticated users" on maintenance_logs for all using (auth.role() = 'authenticated');
-create policy "Allow all for authenticated users" on fuel_logs for all using (auth.role() = 'authenticated');
-create policy "Allow all for authenticated users" on expenses for all using (auth.role() = 'authenticated');

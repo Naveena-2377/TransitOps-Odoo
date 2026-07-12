@@ -10,7 +10,7 @@ export async function getVehicleReportData() {
   if (fErr) throw fErr;
 
   const { data: maintenanceLogs, error: mErr } = await supabase
-    .from('maintenance_logs')
+    .from('maintenance')
     .select('*');
   if (mErr) throw mErr;
 

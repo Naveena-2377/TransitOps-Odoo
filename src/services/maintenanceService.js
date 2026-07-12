@@ -3,7 +3,7 @@ import { MAINTENANCE_STATUS, VEHICLE_STATUS } from '../utils/constants';
 
 export async function getMaintenanceRecords(filters = {}) {
   let query = supabase
-    .from('maintenance_logs')
+    .from('maintenance')
     .select('*, vehicle:vehicles(*)')
     .order('created_at', { ascending: false });
   if (filters.status) query = query.eq('status', filters.status);
@@ -15,8 +15,8 @@ export async function getMaintenanceRecords(filters = {}) {
 /** Creating a maintenance record auto-flips the vehicle to "In Shop" */
 export async function createMaintenanceRecord(record) {
   const { data, error } = await supabase
-    .from('maintenance_logs')
-    .insert([{ ...record, status: MAINTENANCE_STATUS.OPEN }])
+    .from('maintenance')
+    .insert([{ ...record, status: MAINTENANCE_STATUS.ACTIVE }])
     .select();
   if (error) throw error;
 
@@ -31,14 +31,14 @@ export async function createMaintenanceRecord(record) {
 /** Closing a maintenance record reverts vehicle to Available, unless it's Retired */
 export async function closeMaintenanceRecord(recordId) {
   const { data: record, error: rErr } = await supabase
-    .from('maintenance_logs')
+    .from('maintenance')
     .select('*')
     .eq('id', recordId)
     .single();
   if (rErr) throw rErr;
 
   await supabase
-    .from('maintenance_logs')
+    .from('maintenance')
     .update({ status: MAINTENANCE_STATUS.CLOSED })
     .eq('id', recordId);
 
