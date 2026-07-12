@@ -33,11 +33,6 @@ export default function TripCard({ trip }) {
         </div>
 
         <div>
-          <span className="font-medium">Revenue:</span>{" "}
-          ₹{trip.revenue ?? 0}
-        </div>
-
-        <div>
           <span className="font-medium">Fuel Used:</span>{" "}
           {trip.fuel_used ?? "-"} L
         </div>
