@@ -22,13 +22,13 @@ export const TRIP_STATUS = {
 };
 
 export const MAINTENANCE_STATUS = {
-  OPEN: 'Open',
+  ACTIVE: 'Active',
   CLOSED: 'Closed',
 };
 
 export const ROLES = {
   FLEET_MANAGER: 'Fleet Manager',
-  DRIVER: 'Driver',
+  DISPATCHER: 'Dispatcher',
   SAFETY_OFFICER: 'Safety Officer',
   FINANCIAL_ANALYST: 'Financial Analyst',
 };
