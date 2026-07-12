@@ -1,70 +1,320 @@
-# TransitOps — Smart Transport Operations Platform
+# 🚛 TransitOps — Smart Fleet Management System
 
-Fleet management web app: vehicles, drivers, trips, maintenance, fuel/expense tracking, and reports — with automatic status transitions enforced at the service layer.
+A modern Fleet Management System built during an **8-Hour Hackathon** using **React, Supabase, PostgreSQL, and Tailwind CSS**.
 
-## Tech Stack
-- React + Vite
-- Tailwind CSS
-- Supabase (Auth + Postgres DB)
-- React Router
+TransitOps helps logistics companies efficiently manage **vehicles, drivers, trips, maintenance, fuel consumption, expenses, and analytics** through a secure **Role-Based Access Control (RBAC)** system.
 
-## Getting Started
+---
 
-1. **Install dependencies**
-   ```bash
-   npm install
-   ```
+# 🚀 Tech Stack
 
-2. **Set up Supabase**
-   - Create a free project at https://supabase.com
-   - Go to Project Settings → API, copy your Project URL and anon public key
-   - Copy `.env.example` to `.env` and paste in your credentials:
-     ```bash
-     cp .env.example .env
-     ```
+- **Frontend:** React + Vite
+- **Styling:** Tailwind CSS
+- **Backend:** Supabase
+- **Database:** PostgreSQL
+- **Authentication:** Supabase Auth
+- **Routing:** React Router
+- **State Management:** React Context
+- **Charts:** Recharts
 
-3. **Create database tables**
-   Run the SQL schema (see `/docs/schema.sql` if provided, or ask the team lead) in the Supabase SQL editor. Required tables: `vehicles`, `drivers`, `trips`, `maintenance_logs`, `fuel_logs`, `expenses`.
+---
+# 👥 Team Responsibilities
 
-4. **Run the dev server**
-   ```bash
-   npm run dev
-   ```
-   App runs at `http://localhost:5173`
+| Member | Responsibility |
+|---------|----------------|
+| **Person 1 KAMESHWAR M ** | Authentication, Supabase, RBAC, Context, Routing, Services, Shared Layout, Final Integration |
+| **Person 2 NAVEENA B (Team Lead)** | Vehicle Management & Driver Management |
+| **Person 3 MAGESH ANAND U ** | Trip Management & Maintenance |
+| **Person 4 PAVITHRA M ** | Dashboard, Analytics & Reports |
+---
+## 🔑 Demo Access
 
-## Project Structure
+Demo credentials for evaluation are available in:
+
+```
+docs/demo-credentials.md
+```
+
+These accounts are intended for hackathon judges to explore the application with different user roles.
+# ⚙️ Getting Started
+
+## 1. Clone Repository
+```bash
+git clone <repository-url>
+cd TransitOps
+```
+---
+
+## 2. Install Dependencies
+```bash
+npm install
+```
+---
+
+## 3. Configure Environment Variables
+Copy
+```bash
+cp .env.example .env
+```
+or create a `.env` file manually.
+Add
+```env
+VITE_SUPABASE_URL=YOUR_SUPABASE_URL
+VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
+```
+---
+## 4. Setup Supabase
+- Create a Supabase Project
+- Open SQL Editor
+- Execute the official schema located at
+```
+docs/schema.sql
+```
+This is the **official database schema** for the project.
+---
+## 5. Run the Application
+```bash
+npm run dev
+```
+Application runs at
+```
+http://localhost:5173
+```
+---
+
+# 📂 Project Structure
 
 ```
 src/
-├── components/     # Reusable UI components, grouped by entity
-├── pages/          # Full screens (one folder per route)
-├── services/        # ALL Supabase calls + core business logic live here
-├── hooks/           # Data-fetching hooks per entity
-├── context/         # AuthContext for global user/role state
-├── layouts/         # DashboardLayout (sidebar + topnav wrapper)
-├── routes/          # AppRoutes + ProtectedRoute (RBAC)
-└── utils/           # constants.js (status enums), validators.js, helpers.js
+│
+├── components/      # Reusable UI Components
+├── pages/           # Route Screens
+├── services/        # Supabase + Business Logic
+├── hooks/           # Data Fetching Hooks
+├── context/         # Authentication Context
+├── layouts/         # Dashboard Layout
+├── routes/          # Protected Routes + RBAC
+├── utils/           # Constants, Validators, Helpers
+│
+├── App.jsx
+└── main.jsx
 ```
 
-## Core Business Logic (important!)
+---
 
-All automatic status transitions live in the **service layer**, not in components:
+# 🔐 Role Based Access Control
 
-- `services/tripService.js` — `dispatchTrip()`, `completeTrip()`, `cancelTrip()` auto-flip vehicle + driver status
-- `services/maintenanceService.js` — `createMaintenanceRecord()` / `closeMaintenanceRecord()` auto-flip vehicle status
+The application supports four roles.
 
-**Do not duplicate this logic in UI components.** If a new screen needs to change a trip/vehicle/driver status, call the existing service function.
+- Fleet Manager
+- Dispatcher
+- Safety Officer
+- Financial Analyst
 
-## Team Workflow
+Permissions are managed using **Supabase Authentication** and **Role-Based Access Control (RBAC).**
 
-1. `git pull origin main` before starting work each session
-2. Each person owns a clear area (e.g., Vehicles, Trips, Reports) to avoid merge conflicts
-3. Commit small, commit often
-4. Push regularly — don't wait until the end
+---
 
-## Status Enums (see `utils/constants.js`)
+# 🗄️ Database
 
-- **Vehicle**: Available, On Trip, In Shop, Retired
-- **Driver**: Available, On Trip, Off Duty, Suspended
-- **Trip**: Draft, Dispatched, Completed, Cancelled
-- **Maintenance**: Open, Closed
+The official schema is located in
+
+```
+docs/schema.sql
+```
+
+---
+
+# 🔒 Row Level Security (RLS)
+
+RLS is enabled on all project tables.
+
+Policies exist for
+
+- profiles
+- vehicles
+- drivers
+- trips
+- maintenance
+- fuel_logs
+- expenses
+
+During the hackathon, authenticated users are allowed to access project data.
+
+---
+
+# 🧠 Core Business Logic
+
+All business logic lives inside the **Service Layer**.
+
+Never place business logic inside React components.
+
+Examples
+
+### Trip Service
+
+- dispatchTrip()
+- completeTrip()
+- cancelTrip()
+
+Automatically updates
+
+- Vehicle Status
+- Driver Status
+
+---
+
+### Maintenance Service
+
+- createMaintenanceRecord()
+- closeMaintenanceRecord()
+
+Automatically updates vehicle maintenance status.
+
+Always use service functions instead of directly modifying database records from UI components.
+
+---
+
+# 📌 Status Enums
+
+## Vehicle
+
+- Available
+- On Trip
+- In Shop
+- Retired
+
+---
+
+## Driver
+
+- Available
+- On Trip
+- Off Duty
+- Suspended
+
+---
+
+## Trip
+
+- Draft
+- Dispatched
+- Completed
+- Cancelled
+
+---
+
+## Maintenance
+
+- Open
+- Closed
+
+---
+
+
+## Example Commit
+
+```bash
+git add .
+
+git commit -m "Completed Vehicle CRUD"
+
+git push origin feature/vehicles
+```
+
+---
+
+# 📁 Module Ownership
+
+| Folder | Owner |
+|----------|---------|
+| context | Person 1 |
+| layouts | Person 1 |
+| routes | Person 1 |
+| services | Person 1 |
+| pages/Vehicle | Person 2 |
+| pages/Driver | Person 2 |
+| pages/Trips | Person 3 |
+| pages/Maintenance | Person 3 |
+| pages/Dashboard | Person 4 |
+
+---
+
+# 🚀 Features
+
+### Authentication
+
+- Login
+- Logout
+- Session Management
+- RBAC
+
+---
+
+### Fleet Management
+
+- Vehicle CRUD
+- Driver CRUD
+- Vehicle Status Tracking
+
+---
+
+### Trip Management
+
+- Create Trip
+- Dispatch Trip
+- Complete Trip
+- Trip History
+
+---
+
+### Maintenance
+
+- Maintenance Records
+- Service Tracking
+
+---
+
+### Expenses
+
+- Fuel Logs
+- Expense Tracking
+
+---
+
+### Dashboard
+
+- KPI Cards
+- Analytics
+- Charts
+- Reports
+
+---
+
+# 🔮 Future Enhancements
+
+- Live GPS Tracking
+- Route Optimization
+- AI Predictive Maintenance
+- Fuel Consumption Prediction
+- Driver Performance Analytics
+- Push Notifications
+- QR Inspection System
+- Mobile Application
+
+---
+
+
+# 🏆 Project Goal
+
+Build a scalable Fleet Management System demonstrating
+
+- Clean Architecture
+- Team Collaboration
+- Role-Based Security
+- Modular Development
+- Real-Time Fleet Operations
+
+---
+
+## 👨‍💻 Developed during an 8-Hour Hackathon 🚀

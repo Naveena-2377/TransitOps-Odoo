@@ -23,12 +23,12 @@ export async function getTrips(filters = {}) {
 export async function createTrip(trip) {
   const { data: vehicle, error: vErr } = await supabase
     .from('vehicles')
-    .select('max_load_capacity')
+    .select('max_capacity')
     .eq('id', trip.vehicle_id)
     .single();
   if (vErr) throw vErr;
 
-  if (!isCargoWithinCapacity(trip.cargo_weight, vehicle.max_load_capacity)) {
+  if (!isCargoWithinCapacity(trip.cargo_weight, vehicle.max_capacity)) {
     throw new Error('Cargo weight exceeds vehicle max load capacity');
   }
 
@@ -51,21 +51,21 @@ export async function dispatchTrip(tripId) {
 
   // Guard: vehicle & driver must currently be Available
   const [{ data: vehicle }, { data: driver }] = await Promise.all([
-    supabase.from('vehicles').select('status').eq('id', trip.vehicle_id).single(),
-    supabase.from('drivers').select('status').eq('id', trip.driver_id).single(),
+    supabase.from('vehicles').select('current_status').eq('id', trip.vehicle_id).single(),
+    supabase.from('drivers').select('current_status').eq('id', trip.driver_id).single(),
   ]);
 
-  if (vehicle.status !== VEHICLE_STATUS.AVAILABLE) {
+  if (vehicle.current_status !== VEHICLE_STATUS.AVAILABLE) {
     throw new Error('Vehicle is not available for dispatch');
   }
-  if (driver.status !== DRIVER_STATUS.AVAILABLE) {
+  if (driver.current_status !== DRIVER_STATUS.AVAILABLE) {
     throw new Error('Driver is not available for dispatch');
   }
 
   await Promise.all([
     supabase.from('trips').update({ status: TRIP_STATUS.DISPATCHED }).eq('id', tripId),
-    supabase.from('vehicles').update({ status: VEHICLE_STATUS.ON_TRIP }).eq('id', trip.vehicle_id),
-    supabase.from('drivers').update({ status: DRIVER_STATUS.ON_TRIP }).eq('id', trip.driver_id),
+    supabase.from('vehicles').update({ current_status: VEHICLE_STATUS.ON_TRIP }).eq('id', trip.vehicle_id),
+    supabase.from('drivers').update({ current_status: DRIVER_STATUS.ON_TRIP }).eq('id', trip.driver_id),
   ]);
 
   return { ...trip, status: TRIP_STATUS.DISPATCHED };
@@ -85,12 +85,14 @@ export async function completeTrip(tripId, { finalOdometer, fuelConsumed } = {})
       .from('trips')
       .update({ status: TRIP_STATUS.COMPLETED, final_odometer: finalOdometer, fuel_consumed: fuelConsumed })
       .eq('id', tripId),
-    supabase.from('vehicles').update({ status: VEHICLE_STATUS.AVAILABLE }).eq('id', trip.vehicle_id),
-    supabase.from('drivers').update({ status: DRIVER_STATUS.AVAILABLE }).eq('id', trip.driver_id),
+    supabase.from('vehicles').update({ current_status: VEHICLE_STATUS.AVAILABLE }).eq('id', trip.vehicle_id),
+    supabase.from('drivers').update({ current_status: DRIVER_STATUS.AVAILABLE }).eq('id', trip.driver_id),
   ]);
 
   return { ...trip, status: TRIP_STATUS.COMPLETED };
 }
+
+
 
 /** Cancel a dispatched trip: trip -> Cancelled, vehicle -> Available, driver -> Available */
 export async function cancelTrip(tripId) {
@@ -103,9 +105,10 @@ export async function cancelTrip(tripId) {
 
   await Promise.all([
     supabase.from('trips').update({ status: TRIP_STATUS.CANCELLED }).eq('id', tripId),
-    supabase.from('vehicles').update({ status: VEHICLE_STATUS.AVAILABLE }).eq('id', trip.vehicle_id),
-    supabase.from('drivers').update({ status: DRIVER_STATUS.AVAILABLE }).eq('id', trip.driver_id),
+    supabase.from('vehicles').update({ current_status: VEHICLE_STATUS.AVAILABLE }).eq('id', trip.vehicle_id),
+    supabase.from('drivers').update({ current_status: DRIVER_STATUS.AVAILABLE }).eq('id', trip.driver_id),
   ]);
 
   return { ...trip, status: TRIP_STATUS.CANCELLED };
 }
+ 

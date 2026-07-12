@@ -6,9 +6,9 @@ export default function VehicleCard({ vehicle }) {
       <div className="flex justify-between items-start">
         <div>
           <p className="font-semibold">{vehicle.registration_number}</p>
-          <p className="text-sm text-gray-500">{vehicle.name}</p>
+          <p className="text-sm text-gray-500">{vehicle.model}</p>
         </div>
-        <StatusBadge status={vehicle.status} />
+        <StatusBadge status={vehicle.current_status} />
       </div>
     </div>
   );

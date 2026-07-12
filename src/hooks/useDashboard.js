@@ -24,13 +24,13 @@ export function useDashboard() {
       tripService.getTrips(),
     ]);
 
-    const activeVehicles = vehicles.filter((v) => v.status !== VEHICLE_STATUS.RETIRED);
-    const availableVehicles = vehicles.filter((v) => v.status === VEHICLE_STATUS.AVAILABLE);
-    const vehiclesInMaintenance = vehicles.filter((v) => v.status === VEHICLE_STATUS.IN_SHOP);
+    const activeVehicles = vehicles.filter((v) => v.current_status !== VEHICLE_STATUS.RETIRED);
+    const availableVehicles = vehicles.filter((v) => v.current_status === VEHICLE_STATUS.AVAILABLE);
+    const vehiclesInMaintenance = vehicles.filter((v) => v.current_status === VEHICLE_STATUS.IN_SHOP);
     const activeTrips = trips.filter((t) => t.status === TRIP_STATUS.DISPATCHED);
     const pendingTrips = trips.filter((t) => t.status === TRIP_STATUS.DRAFT);
-    const driversOnDuty = drivers.filter((d) => d.status === DRIVER_STATUS.ON_TRIP);
-    const onTripVehicles = vehicles.filter((v) => v.status === VEHICLE_STATUS.ON_TRIP);
+    const driversOnDuty = drivers.filter((d) => d.current_status === DRIVER_STATUS.ON_TRIP);
+    const onTripVehicles = vehicles.filter((v) => v.current_status === VEHICLE_STATUS.ON_TRIP);
 
     setStats({
       activeVehicles: activeVehicles.length,

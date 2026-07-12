@@ -42,11 +42,11 @@ export async function getVehicleReportData() {
 
 /** Fleet-wide utilization % = vehicles On Trip / total active (non-retired) vehicles */
 export async function getFleetUtilization() {
-  const { data: vehicles, error } = await supabase.from('vehicles').select('status');
+  const { data: vehicles, error } = await supabase.from('vehicles').select('current_status');
   if (error) throw error;
 
-  const active = vehicles.filter((v) => v.status !== 'Retired');
-  const onTrip = active.filter((v) => v.status === 'On Trip');
+  const active = vehicles.filter((v) => v.current_status !== 'Retired');
+  const onTrip = active.filter((v) => v.current_status === 'On Trip');
   if (active.length === 0) return 0;
   return ((onTrip.length / active.length) * 100).toFixed(1);
 }
