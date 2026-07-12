@@ -2,10 +2,11 @@ import { useAuthContext } from '../context/AuthContext';
 import * as authService from '../services/authService';
 
 export function useAuth() {
-  const { user, role, loading } = useAuthContext();
+  const { user, profile, role, loading } = useAuthContext();
 
   return {
     user,
+    profile,
     role,
     loading,
     isAuthenticated: !!user,
