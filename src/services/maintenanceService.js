@@ -22,7 +22,7 @@ export async function createMaintenanceRecord(record) {
 
   await supabase
     .from('vehicles')
-    .update({ status: VEHICLE_STATUS.IN_SHOP })
+    .update({ current_status: VEHICLE_STATUS.IN_SHOP })
     .eq('id', record.vehicle_id);
 
   return data[0];
@@ -44,14 +44,14 @@ export async function closeMaintenanceRecord(recordId) {
 
   const { data: vehicle } = await supabase
     .from('vehicles')
-    .select('status')
+    .select('current_status')
     .eq('id', record.vehicle_id)
     .single();
 
-  if (vehicle.status !== VEHICLE_STATUS.RETIRED) {
+  if (vehicle.current_status !== VEHICLE_STATUS.RETIRED) {
     await supabase
       .from('vehicles')
-      .update({ status: VEHICLE_STATUS.AVAILABLE })
+      .update({ current_status: VEHICLE_STATUS.AVAILABLE })
       .eq('id', record.vehicle_id);
   }
 

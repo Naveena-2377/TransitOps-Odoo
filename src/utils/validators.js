@@ -23,5 +23,5 @@ export function isVehicleAssignable(vehicleStatus) {
 
 /** Only drivers who are Available, not Suspended, and have a valid license can be assigned */
 export function isDriverAssignable(driver) {
-  return driver.status === 'Available' && isLicenseValid(driver.license_expiry_date);
+  return driver.current_status === 'Available' && isLicenseValid(driver.expiry_date);
 }
