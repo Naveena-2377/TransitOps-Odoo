@@ -10,7 +10,7 @@ export default function DriverForm({ initialData = {}, onSubmit, onCancel }) {
     name: initialData.name || '',
     license_number: initialData.license_number || '',
     license_category: initialData.license_category || '',
-    license_expiry_date: initialData.license_expiry_date || '',
+    expiry_date: initialData.expiry_date || '',
     contact_number: initialData.contact_number || '',
     safety_score: initialData.safety_score || '',
   });
@@ -23,7 +23,7 @@ export default function DriverForm({ initialData = {}, onSubmit, onCancel }) {
       <Input label="Full Name" name="name" value={form.name} onChange={handleChange} required />
       <Input label="License Number" name="license_number" value={form.license_number} onChange={handleChange} required />
       <Select label="License Category" name="license_category" value={form.license_category} onChange={handleChange} options={LICENSE_CATEGORIES} required />
-      <Input label="License Expiry Date" type="date" name="license_expiry_date" value={form.license_expiry_date} onChange={handleChange} required />
+      <Input label="License Expiry Date" type="date" name="expiry_date" value={form.expiry_date} onChange={handleChange} required />
       <Input label="Contact Number" name="contact_number" value={form.contact_number} onChange={handleChange} />
       <Input label="Safety Score" type="number" name="safety_score" value={form.safety_score} onChange={handleChange} />
       <div className="flex justify-end gap-3 mt-4">

@@ -8,7 +8,7 @@ export default function DriverCard({ driver }) {
           <p className="font-semibold">{driver.name}</p>
           <p className="text-sm text-gray-500">{driver.license_number}</p>
         </div>
-        <StatusBadge status={driver.status} />
+        <StatusBadge status={driver.current_status} />
       </div>
     </div>
   );
